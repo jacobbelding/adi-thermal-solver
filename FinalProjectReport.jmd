@@ -1,0 +1,107 @@
+# CHEME 6110 Final Project Fall 2022
+
+Prepared by Jacob Belding, December 2022.
+
+Sources: 
+* CHEME 6110 Course Materials, canvas.cornell.edu
+* Julia Documentation, docs.julialang.org
+
+```julia; echo = false; results = "hidden"
+    # Non-printing setup code
+```
+
+## Part A
+
+Using the given data, the following flux integral was calculated with the
+netFlux!(...) subroutine. The exact flux integral is also plotted as a 
+comparison.
+Clearly, the flux integral subroutine is able to achieve at least qualitative
+accuracy when compared to the exact solution. The numerical accuracy
+of this discretized flux integral will be examined in more detail in
+the next section.
+
+```julia
+include("EnergyEquationJLB.jl")
+import .EnergyEquationJLB as EE
+myMeshSize = (80,80)
+EE.partA(myMeshSize)
+```
+
+## Part B
+
+The console output below demonstrates 2nd order accuracy (Note: the 10x10
+mesh is skipped because I believe it is so small that it gets an artificial 
+norm boost because neither the discrete nor exact solutions are capturing all 
+of the detail of the provided harmonic functions).
+
+```julia
+myMeshSizes = [(20,20),(40,40),(80,80),(160,160)]
+EE.partB(myMeshSizes)
+```
+
+## Part C
+Similarly, for the source term, 
+the subroutine sourceTerm!(...) in the attached code calculates the source 
+term. 
+The console output below demonstrates 2nd order accuracy.
+
+```julia
+EE.partC(myMeshSizes)
+```
+
+## Part D
+The implicit Euler time advance scheme is implemented through the
+subroutines calcAlldTld!(...) and calcAlldT!(...). No output is required
+for this step.
+
+## Part E
+The combined space and time discretization demonstrates a stable and
+accurate solution that appears to converge towards the fully developed
+profile for the 5x1 channel with 25x10 mesh. I used a time step of 1.00,
+although with the implicit Euler scheme, any time step should be stable
+theoretically.
+
+```julia
+EE.partE()
+```
+
+## Part F
+The temperature field does indeed converge to very close to the
+fully-developed solution everywhere. The following console output
+demonstrates that second order accuracy is achieved for the steady-state
+result of the time discretization solution.
+
+```julia
+myMeshSizes = [(25,10), (50,20), (100,40), (200,80)]
+EE.partF(myMeshSizes)
+```
+
+## Part G
+Evidence of grid convergence is presented in the form of a plot of norms
+of the change in temperature from one timestep to the next. This plot
+makes it clear that the grid is completely converged, as even the L∞
+norm is approaching 10^-10 by the end of the simulation.
+
+The temperature gradient and heat flux through the bottom wall are plotted
+against the grid dimension x. Since our problem statement gives the assumption
+that the flow is completely thermally developed at x=5, I will take the flux
+and temperature gradient values at x=5 as the fully developed values.
+
+To calculate the thermal development length, I will take the value of x at
+which the temperature gradient has achieved 90% of the change between its
+initial value (at the entrance of the region) and its fully developed value.
+To obtain this x value I will linearly interpolate between the two 
+temperature gradient values immediately lesser than and greater than this
+nominal 0.9*fullyDevelopedValue value. An analogous procedure can be followed
+in exactly the same way for the heat flux, which should yield exactly the same
+result since the heat flux is only a constant multiple of the temperature
+gradient. See the implementation for more details of the approach.
+
+Additionally, I can compare this value for the thermal development length to
+that from theory, which is x = 0.05 Re*Pr*D = 0.875. This value is fairly
+close to the value obtained numerically, which means that our result is within
+acceptable bounds of physical accuracy.
+
+```julia
+EE.partG()
+```
